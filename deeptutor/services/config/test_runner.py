@@ -213,6 +213,11 @@ class ConfigTestRunner:
         clear_llm_config_cache()
         run.emit("info", "Loading LLM config from the active catalog selection.")
         resolved = resolve_llm_runtime_config(catalog=catalog)
+        if not resolved.model:
+            raise ValueError(
+                "No Model ID is set for the active LLM model. Open Settings > "
+                "Catalog and fill in the Model ID field (e.g. deepseek-chat)."
+            )
         llm_config = LLMConfig(
             model=resolved.model,
             api_key=resolved.api_key,

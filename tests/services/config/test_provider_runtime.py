@@ -404,6 +404,25 @@ def test_llm_reasoning_effort_resolves_from_catalog() -> None:
     assert resolved.reasoning_effort == "high"
 
 
+def test_llm_empty_model_does_not_fallback_to_hardcoded_name() -> None:
+    catalog = _build_catalog(
+        llm_profile={
+            "id": "llm-p",
+            "name": "LLM",
+            "binding": "deepseek",
+            "base_url": "https://api.deepseek.com",
+            "api_key": "sk-test",
+            "api_version": "",
+            "extra_headers": {},
+            "models": [{"id": "llm-m", "name": "deepseek-chat", "model": ""}],
+        }
+    )
+    resolved = resolve_llm_runtime_config(catalog=catalog)
+    assert resolved.model == ""
+    assert resolved.binding == "deepseek"
+    assert resolved.effective_url == "https://api.deepseek.com"
+
+
 def test_search_fallback_to_duckduckgo_without_key() -> None:
     catalog = _build_catalog(
         search_profile={
